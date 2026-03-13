@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
-import ReactPlayer from 'react-player';
 import axios from 'axios';
 import { ThumbsUp, ThumbsDown, Share2, Loader2, MoreHorizontal, AlertCircle } from 'lucide-react';
 import { CommentSection } from '../components/CommentSection';
@@ -9,16 +8,12 @@ import SmallVideoCard from '../components/SmallVideoCard';
 const VideoPlayer = () => {
   const { videoId } = useParams();
   const location = useLocation();
-
+  const handleAPICallRef = useRef(false);
   // State Management
   const [video, setVideo] = useState(location.state?.video || null);
   const [relatedVideos, setRelatedVideos] = useState([]);
   const [loading, setLoading] = useState(!video);
   const [error, setError] = useState(null);
-
-  // Playback States
-  const [isReady, setIsReady] = useState(false);
-  const [canPlay, setCanPlay] = useState(false);
 
   // UI States
   const [isExpanded, setIsExpanded] = useState(false);
@@ -38,6 +33,23 @@ const VideoPlayer = () => {
     return Intl.NumberFormat('en-US', { notation: 'compact' }).format(num || 0);
   };
 
+
+  // update views api
+  const result = async()=>{
+    try{
+      const res = await axios.patch("/api/update-views-count", {videoId});
+      console.log(res);
+    }catch(err){
+      console.error("Error updating views", err)
+    }
+  }
+
+  useEffect(()=>{
+    if(handleAPICallRef.current) return;
+    handleAPICallRef.current = true;
+    result();
+  },[videoId]);
+
   useEffect(() => {
     console.log("Current videoId from URL:", videoId);
     if (!videoId || videoId === "undefined") return;
@@ -45,8 +57,6 @@ const VideoPlayer = () => {
       try {
         setLoading(true);
         setError(null);
-        setIsReady(false);
-        setCanPlay(false);
 
         // 1. Fetch Main Video
         const res = await axios.get(`http://localhost:8080/api/videoById/${videoId}`);
@@ -74,11 +84,7 @@ const VideoPlayer = () => {
     window.scrollTo(0, 0);
   }, [videoId]);
 
-  const handleReady = () => {
-    setIsReady(true);
-    // Prevents AbortError by ensuring play() happens after mount is stable
-    setTimeout(() => setCanPlay(true), 150);
-  };
+  
 
   // --- RENDER LOGIC ---
 
@@ -174,7 +180,7 @@ const VideoPlayer = () => {
           onClick={() => setIsExpanded(!isExpanded)}
         >
           <div className="flex gap-2 text-sm font-bold mb-1">
-            <span>{formatCompact(video?.views)} views</span>
+            <span>{formatCompact(video?.viewsCount)} views</span>
             <span>{video?.createdAt && new Date(video.createdAt).toLocaleDateString()}</span>
           </div>
           <p className={`text-sm text-gray-200 whitespace-pre-wrap ${!isExpanded ? 'line-clamp-2' : ''}`}>
