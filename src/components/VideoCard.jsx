@@ -54,7 +54,7 @@ const VideoCard = ({ video }) => {
             {video.channelName || "Unknown Channel"}
           </p>
           <p className="text-[#AAAAAA] text-sm">
-            {video.viewsCount ?? 0} views • {video.uploadDate || "Just now"} 
+            {video.viewsCount > 0 ?  video.viewsCount : 0} views • {video.uploadDate || "Just now"} 
           </p>
         </div>
       </div>

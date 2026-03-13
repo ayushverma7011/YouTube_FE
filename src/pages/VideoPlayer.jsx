@@ -14,11 +14,10 @@ const VideoPlayer = () => {
   const [relatedVideos, setRelatedVideos] = useState([]);
   const [loading, setLoading] = useState(!video);
   const [error, setError] = useState(null);
-
   // UI States
   const [isExpanded, setIsExpanded] = useState(false);
   const [isSubscribed, setIsSubscribed] = useState(false);
-
+  const [likesCount, setLikesCount] = useState(0);
 
   const getEmbedUrl = (url) => {
   const videoId = url.split("v=")[1]?.split("&")[0];
@@ -38,10 +37,25 @@ const VideoPlayer = () => {
   const result = async()=>{
     try{
       const res = await axios.patch("/api/update-views-count", {videoId});
-      console.log(res);
+      // console.log(res);
     }catch(err){
       console.error("Error updating views", err)
     }
+  }
+
+
+    // update likes api
+  const likesResult = async()=>{
+    try{
+      const res = await axios.patch("/api/update-likes-count", {videoId});
+      setLikesCount(res?.data?.likesCount);
+    }catch(err){
+      console.error("Error updating views", err)
+    }
+  }
+
+  const handleUpdateLike = async() => {
+    likesResult();
   }
 
   useEffect(()=>{
@@ -65,13 +79,13 @@ const VideoPlayer = () => {
         const actualVideoData = res.data.video || res.data;
 
         if (!actualVideoData) throw new Error("Video not found");
+        setLikesCount(actualVideoData?.likesCount)
         setVideo(actualVideoData);
 
         // 2. Fetch Related Videos
         const recsResponse = await axios.get(`http://localhost:8080/api/videos`);
         const allVideos = recsResponse.data.videos || recsResponse.data || [];
         setRelatedVideos(allVideos.filter(v => (v._id || v.id) !== videoId));
-
       } catch (err) {
         console.error("Fetch Error:", err);
         setError(err.message);
@@ -164,8 +178,10 @@ const VideoPlayer = () => {
 
           <div className="flex items-center gap-2">
             <div className="flex items-center bg-white/10 rounded-full">
-              <button className="flex items-center gap-2 px-4 py-2 hover:bg-white/20 border-r border-white/10">
-                <ThumbsUp size={18} /> <span className="text-sm">{formatCompact(video?.likes)}</span>
+              <button className="flex items-center gap-2 px-4 py-2 hover:bg-white/20 border-r border-white/10"
+              onClick={handleUpdateLike}
+              >
+                <ThumbsUp size={18} /> <span className="text-sm">{likesCount}</span>
               </button>
               <button className="px-4 py-2 hover:bg-white/20"><ThumbsDown size={18} /></button>
             </div>
