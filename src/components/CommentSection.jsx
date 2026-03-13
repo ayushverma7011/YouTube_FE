@@ -18,6 +18,7 @@ export const CommentSection = ({ videoId }) => {
 
         // FIX: Ensure we only set an array to state
         const data = Array.isArray(res.data) ? res.data : (res.data.comments || []);
+        console.log(data)
         setComments(data);
       } catch (err) {
         console.error("Fetch error:", err);
@@ -33,10 +34,10 @@ export const CommentSection = ({ videoId }) => {
     if (!newComment.trim()) return;
 
     try {
-      const res = await axios.post(`http://localhost:8080/api/comments`, {
+      const res = await axios.post(`http://localhost:8080/api/add-comment`, {
         videoId,
-        text: newComment,
-        user: "Guest User",
+        content: newComment,
+        userId: "69adc08f3f77e7b2ffc1e2e0",
       });
 
       // FIX: Extract the comment object if wrapped in res.data.comment
@@ -158,7 +159,7 @@ export const CommentSection = ({ videoId }) => {
                     </div>
                   </div>
                 ) : (
-                  <p className="text-sm text-gray-200 leading-relaxed">{comment.text}</p>
+                  <p className="text-sm text-gray-200 leading-relaxed">{comment.content}</p>
                 )}
               </div>
 
